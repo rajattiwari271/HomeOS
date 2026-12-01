@@ -7,24 +7,41 @@ function App() {
   const [applianceName,setApplianceName] = useState('')
   const [appliance,setAppliance] = useState([])
 const [selectedCategory ,setSelectedCategory] = useState('Cooling')
+const [searchText , setSearchText] = useState('')
 
+const [purchDate,setPurchDate] = useState('')
+const [price,setPrice] = useState('')
 
-
+const filteredAppliance = appliance.filter((item)=>
+item.name.toLowerCase().includes(searchText.toLowerCase()))
+ const totalExpenses = appliance.reduce((total,item)=>{
+            return total+item.price
+          },0)
 function addAppliance(){
   if(applianceName.trim()===''){
     return 
   }
+  if(price===''|| Number(price)<0){
+    return
+  }
   setAppliance([...appliance,
     {
+      id: Date.now(),
       name : applianceName.trim(),
-    category : selectedCategory}
+    category : selectedCategory,
+    purchDate : purchDate,
+    price: Number(price)
+    }
   ])
   setApplianceName('')
+  setPurchDate('')
+  setPrice('')
+
 }
 
-function deleteAppliance(index) {
+function deleteAppliance(id) {
   const updatedAppliance = appliance.filter((item,i)=>{
-    return i !== index 
+    return item.id !== id
   })
   setAppliance(updatedAppliance)
 }
@@ -50,8 +67,12 @@ function deleteAppliance(index) {
           <option value="Cooling">Cooling</option>
           <option value="Kitchen">Kitchen</option>
           <option value="Cleaning">Cleaning</option>
-          <option value="Electronic">Electronics</option>
+          <option value="Electronics">Electronics</option>
          </select>
+         <input type="number"
+         placeholder='Enter purchase price'
+         value={price}
+         onChange={(e)=>setPrice(e.target.value)} />
         <button onClick={addAppliance }>Add Appliance</button>
         <div className='summary-grid'>
         <div className='summary-card'>
@@ -70,25 +91,35 @@ function deleteAppliance(index) {
             <p className='card-description'>Due this month</p>
           </div>
           <div className='summary-card'>
-            <h3>Monthly Expenses</h3>
-            <p className='card-value'>₹0</p>
-            <p className='card-description'>This month</p>
+            <h3>Total Expenses</h3>
+            <p className='card-value'>₹{totalExpenses}</p>
+            <p className='card-description'>Total money spent</p>
 
           </div>
         </div>
 
 
         <h2>My Appliances</h2>
+        <input 
+        placeholder='Search appliances...'
+        value={searchText}
+        onChange={(e)=>setSearchText(e.target.value)}/>
+        <input type="date"
+        value={purchDate} 
+        onChange={(e)=>setPurchDate(e.target.value)}/>
         <div className='appliance-list'>
           {appliance.length===0 ? (
             <p>No appliances added yet.</p>
           ):(
-          appliance.map((item,index)=>(
-            <div key={index} className='appliance-item'>
+          filteredAppliance.map((item)=>(
+            <div key={item. id} className='appliance-item'>
               <h3>{item.name}</h3>
               <p>{item.category}</p>
-            <button onClick={()=>deleteAppliance(index)}>Delete</button></div>
+              <p>Purchased: {item.purchDate}</p>
+              <p>Price: ₹{item.price}</p>
+            <button onClick={()=>deleteAppliance(item.id)}>Delete</button></div>
           )
+         
           ))}
           
         </div>
