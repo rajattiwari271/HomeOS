@@ -11,6 +11,7 @@ const [searchText , setSearchText] = useState('')
 
 const [purchDate,setPurchDate] = useState('')
 const [price,setPrice] = useState('')
+const [selectedAppliance , setSelectedAppliance] = useState(null)
 
 const filteredAppliance = appliance.filter((item)=>
 item.name.toLowerCase().includes(searchText.toLowerCase()))
@@ -44,6 +45,20 @@ function deleteAppliance(id) {
     return item.id !== id
   })
   setAppliance(updatedAppliance)
+}
+
+function saveChanges (){
+  const updatedAppliance = appliance.map((item) =>{
+    if(item.id === selectedAppliance.id){
+      return {
+        ...selectedAppliance,
+        price : Number(selectedAppliance.price  )
+      }
+    }
+    return item
+  })
+  setAppliance(updatedAppliance)
+  setSelectedAppliance(null )
 }
   return (
     <>
@@ -100,6 +115,59 @@ function deleteAppliance(id) {
 
 
         <h2>My Appliances</h2>
+        {
+          selectedAppliance && (
+            <div className="edit-form">
+              <h2>Edit Appliance</h2>
+              <input 
+              value = {selectedAppliance.name}
+              onChange={(e)=> 
+                setSelectedAppliance({...selectedAppliance,
+                  name : e.target.value})
+              }
+              />
+              <select 
+              value={selectedAppliance.category}
+              onChange={(e)=>
+                setSelectedAppliance({
+                  ...selectedAppliance,
+                    
+                    category:e.target.value 
+                  })
+                
+              }>
+                <option value="Cooling">Cooling</option>
+      <option value="Kitchen">Kitchen</option>
+      <option value="Cleaning">Cleaning</option>
+      <option value="Electronics">Electronics</option>
+              </select>
+              <input
+      type="date"
+      value={selectedAppliance.purchDate}
+      onChange={(e) =>
+        setSelectedAppliance({
+          ...selectedAppliance,
+          purchDate: e.target.value
+        })
+      }
+    />
+
+    <input
+      type="number"
+      value={selectedAppliance.price}
+      onChange={(e) =>
+        setSelectedAppliance({
+          ...selectedAppliance,
+          price: e.target.value
+        })
+      }
+    />
+    
+    <button onClick={saveChanges}>Save Changes</button>
+    <button onClick={()=>setSelectedAppliance(null)}>Cancel</button>
+  </div>
+)}
+         
         <input 
         placeholder='Search appliances...'
         value={searchText}
@@ -112,11 +180,12 @@ function deleteAppliance(id) {
             <p>No appliances added yet.</p>
           ):(
           filteredAppliance.map((item)=>(
-            <div key={item. id} className='appliance-item'>
+            <div key={item.id} className='appliance-item'>
               <h3>{item.name}</h3>
               <p>{item.category}</p>
               <p>Purchased: {item.purchDate}</p>
               <p>Price: ₹{item.price}</p>
+              <button onClick={()=>setSelectedAppliance(item)}>Edit</button>
             <button onClick={()=>deleteAppliance(item.id)}>Delete</button></div>
           )
          
